@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>웬들러 5/3/1 (주 3회 볼륨/S&C) 계산기 V18.0</title>
+    <style>
+        /* CSS: 디자인 및 가독성 - 최종 버전 */
+        body {
+            font-family: 'Arial', 'Malgun Gothic', sans-serif;
+            background-color: #f4f4f9; 
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff; /* White container */
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #4CAF50; /* Strong Green - 메인 타이틀 */
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 2.2em;
+            text-align: center;
+        }
+        
+        /* === 제목 색상 구분: 주차별 (h3) - 고대비 색상 적용 === */
+        #results-area h3 {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 25px;
+            font-size: 1.5em;
+            text-align: center;
+            font-weight: bold;
+        }
+        h3.week-1 { background-color: #C5CAE9; color: #3F51B5; border: 1px solid #9FA8DA; } /* Royal Blue */
+        h3.week-2 { background-color: #FFCCBC; color: #FF5722; border: 1px solid #FFAB91; } /* Deep Orange */
+        h3.week-3 { background-color: #D1C4E9; color: #673AB7; border: 1px solid #B39DDB; } /* Deep Purple */
+        h3.week-4 { background-color: #CFD8DC; color: #607D8B; border: 1px solid #B0BEC5; } /* Dark Gray (Deload) */
+        
+        /* === 제목 색상 구분: 섹션별 텍스트 (h4) - 갈색 계열 적용 === */
+        #results-area h4 {
+            color: #795548; /* Brown/Sepia Tone - 섹션 구분 */
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #D7CCC8; /* Lighter border */
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        /* 입력 영역 및 버튼 스타일은 유지 */
+        .input-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 10px;
+        }
+        .input-group {
+            flex: 1 1 200px;
+        }
+        .input-area label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-area input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #a5d6a7;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .calculate-button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s;
+            flex: 1 1 100%;
+            margin-top: 10px;
+        }
+        .calculate-button:hover {
+            background-color: #388E3C;
+        }
+
+        /* TM 요약 영역 */
+        .tm-summary {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-radius: 8px;
+            border-left: 5px solid #ff9800;
+        }
+        .tm-summary span {
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        /* 메인 테이블 스타일 */
+        #results-area table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        #results-area th, #results-area td {
+            border: 1px solid #e0f2f1;
+            padding: 12px 6px;
+            text-align: center;
+            background-color: #fff; /* 내용 배경 흰색 */
+        }
+        /* 메인 테이블 헤더 (TH) 색상 - 웬들러 메인 그린 유지 */
+        #results-area th {
+            background-color: #4CAF50; 
+            color: white;
+            font-weight: bold;
+        }
+        .main-rep-fixed {
+            background-color: #fffde7;
+            font-weight: bold;
+            color: #333;
+        }
+        .deload {
+            background-color: #e0f7fa !important;
+        }
+
+        /* === 일별 루틴 테이블 스타일: 요일 헤더 - HIGH CONTRAST === */
+        .daily-routine-table {
+            margin-bottom: 30px;
+        }
+        
+        /* Day 1, 2, 3 요일 헤더 */
+        .daily-routine-table th.day-header {
+            color: white;
+            font-size: 1.1em;
+            padding: 12px;
+            font-weight: bold;
+        }
+        .daily-routine-table th.day-1-header { background-color: #F44336; } /* Day 1: Red */
+        .daily-routine-table th.day-2-header { background-color: #009688; } /* Day 2: Teal */
+        .daily-routine-table th.day-3-header { background-color: #3F51B5; } /* Day 3: Indigo */
+
+        /* === 루틴 요소별 헤더 (TH) - HIGH CONTRAST === */
+        th.bbb-col-header { background-color: #CDDC39; color: #558B2F; font-size: 0.95em; } /* Lime Green */
+        th.assist-col-header { background-color: #F8BBD0; color: #C2185B; font-size: 0.95em; } /* Pink */
+        th.cond-col-header { background-color: #81D4FA; color: #0288D1; font-size: 0.95em; } /* Light Blue */
+
+
+        /* BBB, 보조, 컨디셔닝 내용 셀 배경색 */
+        .bbb-cell {
+            background-color: #f1f8e9; /* Lightest pale green */
+            border-left: 4px solid #4CAF50;
+            text-align: left;
+            font-weight: bold;
+        }
+        .assistance-cell {
+            background-color: #fff;
+            text-align: left;
+        }
+        .assistance-cell ul {
+            padding-left: 20px;
+            margin-top: 5px;
+            list-style-type: '👉 ';
+        }
+        .conditioning-cell {
+            background-color: #e3f2fd; /* Lightest pale blue */
+            border-right: 4px solid #42a5f5;
+            text-align: left;
+        }
+        .conditioning-info {
+            padding: 0;
+            margin: 0;
+            line-height: 1.4;
+            font-size: 0.9em;
+        }
+        /* 컨디셔닝 옵션별 스타일 */
+        .cond-option {
+            padding: 5px 0;
+            border-bottom: 1px solid #BBDEFB;
+            display: block;
+        }
+        .cond-option:last-child {
+            border-bottom: none;
+        }
+        .cond-option strong {
+             color: #1976d2;
+        }
+
+        /* 다음 사이클 안내 */
+        .next-cycle-info {
+             background-color: #fbe9e7;
+             padding: 15px;
+             border-radius: 8px;
+             margin-top: 30px;
+             border: 1px dashed #ffab91;
+        }
+        .next-cycle-info h3 {
+             background-color: transparent;
+             color: #bf360c;
+             border: none;
+             text-align: left;
+             margin-top: 0;
+             padding: 0;
+             font-size: 1.3em;
+        }
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+            .input-area {
+                flex-direction: column;
+            }
+            .input-group {
+                flex: 1 1 100%;
+            }
+            #results-area th, #results-area td {
+                font-size: 0.75em;
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌱 웬들러 5/3/1 (주 3회 볼륨/S&C) 루틴 계산기 V18.0</h1>
+        <p>이 루틴은 **주 3회** 진행되며, **4세트 (8/7/6/5회 고정)**와 **BBB 4세트**를 기반으로 **근비대/지구력**에 중점을 둡니다. 1RM을 입력하고 루틴을 계산하세요.</p>
+        
+        <div class="input-area">
+            <div class="input-group">
+                <label for="squat1rm">스쿼트 실제 1RM (kg):</label>
+                <input type="number" id="squat1rm" value="150" min="0" step="2.5">
+            </div>
+            
+            <div class="input-group">
+                <label for="bench1rm">벤치프레스 실제 1RM (kg):</label>
+                <input type="number" id="bench1rm" value="100" min="0" step="2.5">
+            </div>
+            
+            <div class="input-group">
+                <label for="deadlift1rm">데드리프트 실제 1RM (kg):</label>
+                <input type="number" id="deadlift1rm" value="180" min="0" step="2.5">
+            </div>
+            <div class="input-group">
+                <label for="ohp1rm">오버헤드 프레스 실제 1RM (kg):</label>
+                <input type="number" id="ohp1rm" value="60" min="0" step="2.5">
+            </div>
+            
+            <button class="calculate-button" onclick="calculateRoutine()">📊 주 3회 볼륨/S&C 4주 루틴 계산</button>
+        </div>
+
+        <div id="results-area">
+            <p style="text-align: center; color: #666;">상단의 1RM을 입력하고 버튼을 눌러 루틴을 확인하세요.</p>
+        </div>
+    </div>
+    
+    <script>
+        // JavaScript: 계산 로직
+        
+        // 2.5kg 단위로 반올림하는 함수
+        function roundToNearest(weight, unit) {
+            return Math.round(weight / unit) * unit;
+        }
+
+        // 웬들러 4주 주기화 비율 및 Repetition 설정 (4세트, 1~3세트 8/7/6회, 4세트 5회 고정)
+        const fixedReps = ['8', '7', '6', '5']; // 1세트: 8회, 2세트: 7회, 3세트: 6회, 4세트: 5회
+        
+        const percentages = [
+            { name: '✅ 1주차 (85%): 볼륨 집중', sets: [0.65, 0.75, 0.80, 0.85], reps: fixedReps }, 
+            { name: '✅ 2주차 (90%팁): 근비대/근력', sets: [0.70, 0.80, 0.85, 0.90], reps: fixedReps }, 
+            { name: '✅ 3주차 (95%): 근력 유지', sets: [0.75, 0.85, 0.90, 0.95], reps: fixedReps }, 
+            // 딜로드 주간 (40/45/50/60) x 5회
+            { name: '😴 4주차: 딜로드 주간', sets: [0.40, 0.45, 0.50, 0.60], reps: ['5', '5', '5', '5'] }
+        ];
+
+        function calculateRoutine() {
+            // 1. 입력 값 가져오기 (1RM 기준)
+            const squat1rm = parseFloat(document.getElementById('squat1rm').value) || 0;
+            const bench1rm = parseFloat(document.getElementById('bench1rm').value) || 0;
+            const deadlift1rm = parseFloat(document.getElementById('deadlift1rm').value) || 0;
+            const ohp1rm = parseFloat(document.getElementById('ohp1rm').value) || 0;
+
+            if (squat1rm <= 0 || bench1rm <= 0 || deadlift1rm <= 0 || ohp1rm <= 0) {
+                document.getElementById('results-area').innerHTML = '<p style="color: red; text-align: center;">정확하고 양수인 1RM 값을 4대 운동 모두 입력해 주세요.</p>';
+                return;
+            }
+
+            // TM 자동 계산 (1RM * 0.9) 및 2.5kg 단위 반올림
+            const squatTM = roundToNearest(squat1rm * 0.9, 2.5);
+            const benchTM = roundToNearest(bench1rm * 0.9, 2.5);
+            const deadliftTM = roundToNearest(deadlift1rm * 0.9, 2.5);
+            const ohpTM = roundToNearest(ohp1rm * 0.9, 2.5);
+
+            // 통합 컨디셔닝 루틴 (가독성 향상 위해 옵션별 분리)
+            const conditioningOptionsHtml = 
+                `<span class="cond-option"><strong>A. 저강도 유산소:</strong> 트레드밀 경사 걷기/싸이클링 30분. (심박수 120~140 유지)</span>` +
+                `<span class="cond-option"><strong>B. 전신 서킷 A:</strong> 덤벨 쓰러스터 15회, 푸시업 15회, 박스 점프 15회 4R. (총 180회 목표)</span>` +
+                `<span class="cond-option"><strong>C. 전신 서킷 B:</strong> 케틀벨 스윙 30회, 버피 15회, 플랭크 60초 4R. (총 180회 목표)</span>`;
+
+            // 주 3회 루틴에 맞게 운동 데이터 구조화
+            const dayRoutines = [
+                { 
+                    dayName: 'Day 1 (월): 스쿼트 & 하체',
+                    mainLift: { name: '스쿼트', tm: squatTM, tm_increase: 5 },
+                    bbb: { name: '스쿼트', tm: squatTM, sets: 4, reps: 10, total_reps: 40 }, 
+                    assistance: [
+                        { name: '행잉 레그 레이즈 (복근)' },
+                        { name: '레그 컬 (햄스트링)' } 
+                    ],
+                    cond_option: 'A',
+                    cond_reps_goal: '총 60회 목표'
+                },
+                {
+                    dayName: 'Day 2 (수): 벤치프레스 & OHP',
+                    mainLift: { name: '벤치프레스', tm: benchTM, tm_increase: 2.5 },
+                    bbb: { name: 'OHP (메인과 동일 방식 4세트)', tm: ohpTM, sets: 4, reps: '8/7/6/5', total_reps: 26 },
+                    assistance: [
+                        { name: '풀업 또는 랫풀다운 (등)' },
+                        { name: '케이블 트라이셉스 익스텐션 (삼두)' }
+                    ],
+                    cond_option: 'B',
+                    cond_reps_goal: '총 70~80회 내외'
+                },
+                {
+                    dayName: 'Day 3 (금): 데드리프트 & 후면',
+                    mainLift: { name: '데드리프트', tm: deadliftTM, tm_increase: 5 },
+                    bbb: { name: '데드리프트', tm: deadliftTM, sets: 4, reps: 10, total_reps: 40 },
+                    assistance: [
+                        { name: '바벨 로우 또는 시티드 로우 (등)' },
+                        { name: '덤벨 RDL (햄스트링)' }
+                    ],
+                    cond_option: 'C',
+                    cond_reps_goal: '총 60회 목표'
+                }
+            ];
+
+            let htmlOutput = `<h2>총 4주 주기화 훈련 루틴 (주 3회 볼륨/S&C)</h2>
+                              <p class="tm-summary">💡 **1RM 기반 TM 계산 결과**: 스쿼트 <span>${squatTM}kg</span>, 벤치 <span>${benchTM}kg</span>, 데드 <span>${deadliftTM}kg</span>, OHP <span>${ohpTM}kg</span> (1RM의 90% 적용)</p>`;
+
+            // 3. 주차별 표 생성 (4주 전체 루틴 표시)
+            percentages.forEach((week, weekIndex) => {
+                const isDeload = weekIndex === 3;
+                // 주차 제목 (h3)
+                htmlOutput += `<h3 class="${isDeload ? 'deload week-4' : 'week-' + (weekIndex + 1)}">${week.name}</h3>`;
+                
+                // --- 3.1. 메인 운동 테이블 (4세트) ---
+                // 섹션 제목 (h4)
+                htmlOutput += `<h4>주요 운동 (4세트, 8/7/6/5회 고정)</h4>`;
+                htmlOutput += `<table class="${isDeload ? 'deload' : ''}">
+                                  <thead>
+                                      <tr>
+                                          <th>운동</th>
+                                          <th>세트 1 (${week.sets[0]*100}%) x ${week.reps[0]}</th>
+                                          <th>세트 2 (${week.sets[1]*100}%) x ${week.reps[1]}</th>
+                                          <th>세트 3 (${week.sets[2]*100}%) x ${week.reps[2]}</th>
+                                          <th>세트 4 (${week.sets[3]*100}%) x ${week.reps[3]}</th>
+                                      </tr>
+                                  </thead>
+                                  <tbody>`;
+
+                dayRoutines.forEach(day => {
+                    const lift = day.mainLift;
+                    const w1 = roundToNearest(lift.tm * week.sets[0], 2.5);
+                    const w2 = roundToNearest(lift.tm * week.sets[1], 2.5);
+                    const w3 = roundToNearest(lift.tm * week.sets[2], 2.5);
+                    const w4 = roundToNearest(lift.tm * week.sets[3], 2.5);
+                    
+                    const reps = week.reps;
+                    const mainSetClass = isDeload ? '' : 'main-rep-fixed';
+                    
+                    htmlOutput += `<tr>
+                                      <td>**${lift.name}**</td>
+                                      <td>${w1}kg x ${reps[0]}</td>
+                                      <td>${w2}kg x ${reps[1]}</td>
+                                      <td>${w3}kg x ${reps[2]}</td>
+                                      <td class="${mainSetClass}">${w4}kg x ${reps[3]}</td>
+                                   </tr>`;
+                });
+                
+                // OHP (Day 2) 계산 및 출력
+                const ohpLift = { name: 'OHP (Day 2)', tm: ohpTM };
+                const ohp_w1 = roundToNearest(ohpLift.tm * week.sets[0], 2.5);
+                const ohp_w2 = roundToNearest(ohpLift.tm * week.sets[1], 2.5);
+                const ohp_w3 = roundToNearest(ohpLift.tm * week.sets[2], 2.5);
+                const ohp_w4 = roundToNearest(ohpLift.tm * week.sets[3], 2.5);
+
+                htmlOutput += `<tr>
+                                  <td>**${ohpLift.name}**</td>
+                                  <td>${ohp_w1}kg x ${week.reps[0]}</td>
+                                  <td>${ohp_w2}kg x ${week.reps[1]}</td>
+                                  <td>${ohp_w3}kg x ${week.reps[2]}</td>
+                                  <td class="${isDeload ? '' : 'main-rep-fixed'}">${ohp_w4}kg x ${week.reps[3]}</td>
+                               </tr>`;
+                
+                htmlOutput += `</tbody></table>`;
+                
+                // --- 3.2. 요일별 보조 운동 및 컨디셔닝 ---
+                
+                // 섹션 제목 (h4)
+                htmlOutput += `<h4>요일별 보조 운동 및 S&C 루틴</h4>`;
+                
+                dayRoutines.forEach((day, dayIndex) => {
+                    let bbbDetail = '';
+                    if (day.dayName.includes('스쿼트') || day.dayName.includes('데드리프트')) {
+                         const bbbWeight = roundToNearest(day.bbb.tm * 0.5, 2.5); 
+                         const bbbText = isDeload ? `50% 볼륨` : `${bbbWeight}kg`;
+                         const bbbSetsReps = isDeload ? `총 2~3세트 x 5회` : `${day.bbb.sets}세트 x ${day.bbb.reps}회 (총 ${day.bbb.total_reps}회)`;
+                         bbbDetail = `${day.bbb.name}: ${bbbText} x ${bbbSetsReps}`;
+                    } else if (day.dayName.includes('벤치프레스')) {
+                         // Day 2는 OHP 4세트가 BBB 역할 대체
+                         bbbDetail = `OHP를 메인 운동(8/7/6/5회)과 동일한 방식으로 ${isDeload ? '딜로드 4세트' : '4세트'} 추가 수행`;
+                    }
+                    
+                    htmlOutput += `<table class="daily-routine-table">
+                                      <thead>
+                                          <tr>
+                                              <th colspan="3" class="day-header day-${dayIndex + 1}-header">${day.dayName}</th>
+                                          </tr>
+                                          <tr>
+                                              <th class="bbb-col-header" style="width: 30%;">BBB 보조 운동 (4세트 고정)</th>
+                                              <th class="assist-col-header" style="width: 35%;">추가 보조 운동 (${day.cond_reps_goal})</th>
+                                              <th class="cond-col-header" style="width: 35%;">컨디셔닝 루틴 (권장: 옵션 ${day.cond_option})</th>
+                                          </tr>
+                                      </thead>
+                                      <tbody>
+                                          <tr>
+                                              <td class="bbb-cell">
+                                                  ${bbbDetail}
+                                              </td>
+                                              <td class="assistance-cell">
+                                                  <ul>
+                                                      ${day.assistance.map(a => `<li>${a.name}</li>`).join('')}
+                                                  </ul>
+                                              </td>
+                                              <td class="conditioning-cell">
+                                                  <div class="conditioning-info">
+                                                     ${conditioningOptionsHtml}
+                                                  </div>
+                                              </td>
+                                          </tr>
+                                      </tbody>
+                                  </table>`;
+                });
+
+                if (isDeload) {
+                    htmlOutput += `<p style="margin-top: 5px; font-style: italic; color: #dc3545; text-align: center;">➡️ **딜로드 주간**: 모든 중량/볼륨을 50%로 줄이고, 회복에 집중하세요.</p>`;
+                }
+            });
+
+            // 5. 다음 사이클 TM 제시
+            htmlOutput += `<div class="next-cycle-info">
+                           <h3>🎯 다음 사이클 (Cycle 2) 목표 설정 및 시작</h3>
+                           <p>4주차 딜로드 후, 아래와 같이 **TM을 증량**하여 다음 사이클을 시작합니다. 새로운 루틴을 시작하려면, 아래 'New TM' 값에 해당하는 **새 1RM**을 역산하여 입력하세요.</p>
+                           <ul>
+                               <li>스쿼트 New TM: **${squatTM + 5}kg** (약 **${roundToNearest((squatTM + 5) / 0.9, 2.5)}kg**의 1RM 목표)</li>
+                               <li>벤치프레스 New TM: **${benchTM + 2.5}kg** (약 **${roundToNearest((benchTM + 2.5) / 0.9, 2.5)}kg**의 1RM 목표)</li>
+                               <li>데드리프트 New TM: **${deadliftTM + 5}kg** (약 **${roundToNearest((deadliftTM + 5) / 0.9, 2.5)}kg**의 1RM 목표)</li>
+                               <li>OHP New TM: **${ohpTM + 2.5}kg** (약 **${roundToNearest((ohpTM + 2.5) / 0.9, 2.5)}kg**의 1RM 목표)</li>
+                           </ul>
+                           </div>`;
+            
+            document.getElementById('results-area').innerHTML = htmlOutput;
+        }
+    </script>
+</body>
+</html>
